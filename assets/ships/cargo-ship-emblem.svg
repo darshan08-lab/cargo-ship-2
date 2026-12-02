@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+  <defs>
+    <linearGradient id="hullGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f3a5c"/>
+      <stop offset="68%" stop-color="#172c47"/>
+      <stop offset="69%" stop-color="#b93228"/>
+      <stop offset="100%" stop-color="#8c2119"/>
+    </linearGradient>
+  </defs>
+  <!-- Bridge -->
+  <rect x="28" y="34" width="38" height="36" rx="2" fill="#f3f6fa" stroke="#314a68" stroke-width="2"/>
+  <rect x="34" y="40" width="26" height="9" rx="1" fill="#3a86ff"/>
+  <rect x="42" y="20" width="12" height="14" fill="#d9483b" stroke="#314a68" stroke-width="2"/>
+  <rect x="42" y="20" width="12" height="4" fill="#1d2d44"/>
+  <!-- Sample Cargo -->
+  <rect x="74" y="48" width="44" height="22" rx="2" fill="#e67e22" stroke="#8a470c" stroke-width="2"/>
+  <rect x="122" y="48" width="44" height="22" rx="2" fill="#2980b9" stroke="#16496b" stroke-width="2"/>
+  <rect x="96" y="26" width="44" height="22" rx="2" fill="#27ae60" stroke="#145c32" stroke-width="2"/>
+  <!-- Hull -->
+  <path d="M18,70 L220,70 L204,104 L28,104 Z" fill="url(#hullGrad)" stroke="#0f1e30" stroke-width="2.5"/>
+  <rect x="20" y="67" width="198" height="5" rx="1" fill="#f5b041"/>
+</svg>

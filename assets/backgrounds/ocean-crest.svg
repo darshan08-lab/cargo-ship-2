@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 90">
+  <path d="M0,45 Q40,20 80,45 T160,45 T240,45 T320,45 L320,90 L0,90 Z" fill="#1e81b0" opacity="0.7"/>
+  <path d="M0,58 Q40,36 80,58 T160,58 T240,58 T320,58 L320,90 L0,90 Z" fill="#0f4c75" opacity="0.85"/>
+</svg>

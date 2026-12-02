@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d2b45" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Cargo Ship: Balance the Ocean</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/anchor.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-Viewport Interactive 2D Canvas -->
+    <canvas id="game-canvas" aria-label="Cargo Ship Balance the Ocean Game Canvas"></canvas>
+
+    <!-- GAMEPLAY HUD -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top-stack">
+        <div class="hud-top">
+          <div class="hud-group hud-left">
+            <div class="hud-pill level-pill">
+              <span class="pill-label">LEVEL</span>
+              <strong id="hud-level">1/10</strong>
+            </div>
+            <div class="hud-pill score-pill">
+              <span class="pill-label">SCORE</span>
+              <strong id="hud-score">0</strong>
+            </div>
+            <div class="hud-pill timer-pill" id="hud-timer-box">
+              <span class="pill-label" id="hud-timer-label">TIME</span>
+              <strong id="hud-timer">00:00</strong>
+            </div>
+          </div>
+
+          <div class="hud-group hud-center">
+            <div class="stability-widget" id="hud-stability-box">
+              <div class="stability-top">
+                <span class="stability-title">STABILITY</span>
+                <span class="stability-status-badge" id="hud-stability-badge">SAFE</span>
+                <strong id="hud-stability-pct">100%</strong>
+              </div>
+              <div class="stability-bar-track">
+                <div class="stability-bar-fill" id="hud-stability-fill" style="width: 100%"></div>
+              </div>
+              <div class="stability-meta">
+                <span>L: <strong id="hud-left-weight">0t</strong></span>
+                <span id="hud-tilt">0.0°</span>
+                <span>R: <strong id="hud-right-weight">0t</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-group hud-right">
+            <div class="hud-pill cargo-pill">
+              <span class="pill-label">CARGO</span>
+              <strong id="hud-cargo">0/5</strong>
+            </div>
+            <div class="hud-pill weight-pill">
+              <span class="pill-label">WEIGHT</span>
+              <strong id="hud-weight">0t</strong>
+            </div>
+            <div class="hud-actions">
+              <button type="button" class="icon-btn" id="btn-hud-sound" title="Toggle Sound" aria-label="Toggle Sound">
+                <svg viewBox="0 0 24 24" class="btn-svg" id="icon-sound-on"><path d="M11 5L6 9H2v6h4l5 4V5zm4.5 3.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg viewBox="0 0 24 24" class="btn-svg hidden" id="icon-sound-off"><path d="M11 5L6 9H2v6h4l5 4V5zm11 4l-6 6m0-6l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-hud-restart" title="Restart Level" aria-label="Restart Level">
+                <svg viewBox="0 0 24 24" class="btn-svg"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btn-hud-pause" title="Pause Game" aria-label="Pause Game">
+                <svg viewBox="0 0 24 24" class="btn-svg"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mission Banner & Progress -->
+        <div class="mission-strip" id="hud-mission-strip">
+          <div class="mission-info">
+            <span class="wave-chip" id="hud-wave-chip">CALM</span>
+            <span class="mission-text" id="hud-objective">Load all containers safely.</span>
+          </div>
+          <div class="mission-progress-wrap">
+            <div class="mission-progress-bar" id="hud-mission-progress" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Dynamic Warning / Hold-Steady Banner -->
+        <div class="alert-banner hidden" id="hud-alert-banner"></div>
+      </div>
+
+      <!-- Bottom Cargo Staging Dock -->
+      <div class="cargo-dock" id="cargo-dock">
+        <div class="dock-header">
+          <span class="dock-title">CARGO DOCK — Drag onto Ship</span>
+          <span class="dock-hint" id="dock-hint">Tap or drag a container</span>
+        </div>
+        <div class="dock-tray" id="dock-tray"></div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="screen-menu" class="overlay-screen active">
+      <div class="menu-card">
+        <div class="brand-badge">
+          <img src="assets/ships/cargo-ship-emblem.svg" alt="Cargo Ship" class="brand-emblem" />
+          <span class="brand-kicker">2D MARITIME PHYSICS</span>
+        </div>
+        <h1 class="game-title">
+          CARGO SHIP
+          <span>BALANCE THE OCEAN</span>
+        </h1>
+        <p class="menu-stats" id="menu-stats">0 / 30 Stars · Best Total: 0</p>
+        <div class="menu-buttons">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-play">PLAY GAME</button>
+          <button type="button" class="btn btn-secondary" id="btn-levels">LEVEL SELECT</button>
+          <div class="menu-row">
+            <button type="button" class="btn btn-ghost" id="btn-howto">HOW TO PLAY</button>
+            <button type="button" class="btn btn-ghost" id="btn-settings">SETTINGS</button>
+          </div>
+          <button type="button" class="btn btn-subtle" id="btn-credits">CREDITS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECT -->
+    <div id="screen-levels" class="overlay-screen hidden">
+      <div class="panel-card panel-wide">
+        <div class="panel-header">
+          <h2>SELECT VOYAGE</h2>
+          <button type="button" class="btn-close" data-back="menu" aria-label="Back to Menu">✕</button>
+        </div>
+        <div class="difficulty-strip" id="levels-difficulty-badge">Difficulty: Medium</div>
+        <div class="levels-grid" id="levels-grid"></div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-secondary" data-back="menu">BACK TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY -->
+    <div id="screen-howto" class="overlay-screen hidden">
+      <div class="panel-card panel-wide">
+        <div class="panel-header">
+          <h2>HOW TO PLAY</h2>
+          <button type="button" class="btn-close" data-back="menu" aria-label="Back to Menu">✕</button>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-card">
+            <img src="assets/containers/container-sample.svg" alt="Shipping Container" class="howto-img" />
+            <h3>1. Drag &amp; Drop Cargo</h3>
+            <p>Drag containers from the <strong>Cargo Dock</strong> onto the ship deck. You can also tap or drag any unlocked container already on deck to rebalance!</p>
+          </div>
+          <div class="howto-card">
+            <img src="assets/ships/cargo-ship-emblem.svg" alt="Ship Balance" class="howto-img" />
+            <h3>2. Balance Weight &amp; Stacks</h3>
+            <p>Every container has a real weight (<strong>10t, 25t, 45t</strong>). Keep left and right sides balanced so the ship doesn't tilt dangerously or capsize.</p>
+          </div>
+          <div class="howto-card">
+            <img src="assets/backgrounds/ocean-crest.svg" alt="Ocean Waves" class="howto-img" />
+            <h3>3. Survive Ocean Waves</h3>
+            <p><strong>Calm, Moderate,</strong> and <strong>Storm</strong> waves rock the vessel. Watch the <strong>Stability Meter</strong> (Green → Yellow → Orange → Red) and hold steady to depart!</p>
+          </div>
+        </div>
+        <div class="controls-legend">
+          <span><strong>Touch / Mouse:</strong> Tap &amp; drag containers anywhere on deck</span>
+          <span><strong>Keyboard:</strong> Arrow Keys to move · Space/Enter to drop · P to pause</span>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-primary" data-back="menu">GOT IT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="screen-settings" class="overlay-screen hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>SETTINGS</h2>
+          <button type="button" class="btn-close" id="btn-settings-close" aria-label="Close Settings">✕</button>
+        </div>
+        <div class="settings-list">
+          <div class="setting-row column">
+            <label>Difficulty Mode</label>
+            <div class="segmented" id="difficulty-selector">
+              <button type="button" class="seg-btn" data-diff="easy">Easy</button>
+              <button type="button" class="seg-btn active" data-diff="medium">Medium</button>
+              <button type="button" class="seg-btn" data-diff="hard">Hard</button>
+            </div>
+            <small class="setting-desc" id="difficulty-desc">Balanced ocean conditions and weights.</small>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Sound Effects</strong>
+              <small>Collisions, splashes &amp; alerts</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-sfx" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <label for="opt-sfx-vol">SFX Volume</label>
+            <input type="range" id="opt-sfx-vol" min="0" max="100" value="75" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Background Music</strong>
+              <small>Maritime soundtrack</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-music" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <label for="opt-music-vol">Music Volume</label>
+            <input type="range" id="opt-music-vol" min="0" max="100" value="45" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Deck Balance Guides</strong>
+              <small>Show Center-of-Mass marker</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-guides" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Mobile Battery Saver</strong>
+              <small>Reduced particles &amp; rain FX</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-lowfx" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row danger-row">
+            <button type="button" class="btn btn-danger-outline" id="btn-reset-progress">Reset Saved Progress</button>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-primary" id="btn-settings-done">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREDITS -->
+    <div id="screen-credits" class="overlay-screen hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>CREDITS</h2>
+          <button type="button" class="btn-close" data-back="menu" aria-label="Back to Menu">✕</button>
+        </div>
+        <div class="credits-body">
+          <img src="assets/icons/anchor.svg" alt="Anchor" class="credits-icon" />
+          <h3>CARGO SHIP: BALANCE THE OCEAN</h3>
+          <p>A 2D Mobile-Friendly Physics &amp; Maritime Cargo Simulation Game.</p>
+          <ul class="credits-list">
+            <li><strong>Physics Engine:</strong> Matter.js 2D Rigid-Body Simulation</li>
+            <li><strong>Rendering:</strong> Responsive High-DPI HTML5 Canvas 2D</li>
+            <li><strong>Audio:</strong> Synthesized Web Audio API Sound &amp; Music</li>
+            <li><strong>Persistence:</strong> Automatic LocalStorage Save System</li>
+          </ul>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-secondary" data-back="menu">BACK TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="screen-pause" class="overlay-screen hidden">
+      <div class="panel-card modal-compact">
+        <h2>GAME PAUSED</h2>
+        <p id="pause-level-name">Level 1</p>
+        <div class="menu-buttons">
+          <button type="button" class="btn btn-primary" id="btn-resume">RESUME</button>
+          <button type="button" class="btn btn-secondary" id="btn-pause-restart">RESTART LEVEL</button>
+          <button type="button" class="btn btn-ghost" id="btn-pause-settings">SETTINGS</button>
+          <button type="button" class="btn btn-subtle" id="btn-pause-menu">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE OVERLAY -->
+    <div id="screen-win" class="overlay-screen hidden">
+      <div class="panel-card modal-compact result-card">
+        <span class="result-badge success">VOYAGE CLEARED</span>
+        <h2 id="win-title">LEVEL COMPLETE!</h2>
+        <div class="stars-display" id="win-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <div class="result-stats">
+          <div><span>Final Score</span><strong id="win-score">0</strong></div>
+          <div><span>Loaded</span><strong id="win-loaded">0</strong></div>
+          <div><span>Lost</span><strong id="win-lost">0</strong></div>
+          <div><span>Peak Stability</span><strong id="win-stability">100%</strong></div>
+          <div><span>Time</span><strong id="win-time">0s</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button type="button" class="btn btn-primary" id="btn-next-level">NEXT LEVEL</button>
+          <button type="button" class="btn btn-secondary" id="btn-win-replay">REPLAY</button>
+          <button type="button" class="btn btn-subtle" id="btn-win-menu">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="screen-gameover" class="overlay-screen hidden">
+      <div class="panel-card modal-compact result-card">
+        <span class="result-badge fail">MISSION FAILED</span>
+        <h2>GAME OVER</h2>
+        <p class="fail-reason" id="gameover-reason">The ship capsized in heavy seas.</p>
+        <div class="result-stats">
+          <div><span>Score</span><strong id="gameover-score">0</strong></div>
+          <div><span>Loaded</span><strong id="gameover-loaded">0</strong></div>
+          <div><span>Lost</span><strong id="gameover-lost">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button type="button" class="btn btn-primary" id="btn-retry">RETRY LEVEL</button>
+          <button type="button" class="btn btn-subtle" id="btn-gameover-menu">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matter.js 2D Physics -->
+  <script src="assets/lib/matter.min.js"></script>
+  <!-- Modular Game Systems -->
+  <script src="src/storage.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/waves.js"></script>
+  <script src="src/ship.js"></script>
+  <script src="src/containers.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
